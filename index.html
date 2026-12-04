@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расписание 8 Б</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:grid;place-items:center;padding:16px;font-family:'Segoe UI',system-ui,Arial,sans-serif;color:#1e293b;
+background:radial-gradient(circle at 15% 10%,#dbe7ff,transparent 42%),radial-gradient(circle at 90% 90%,#f3e8ff,transparent 45%),#eef4ff}
+.w{width:min(430px,100%);background:rgba(255,255,255,.8);border:1px solid #fff;border-radius:32px;box-shadow:0 24px 70px rgba(37,64,143,.16);overflow:hidden}
+.top{padding:22px 24px 12px;display:flex;justify-content:space-between;align-items:center}
+.t{font-size:22px;font-weight:800}.s{font-size:12px;color:#64748b;margin-top:3px}
+.cnt{font-size:12px;font-weight:800;color:#4f7cff;background:#eef3ff;border-radius:99px;padding:8px 12px}
+.vp{overflow:hidden;margin:0 16px;border-radius:26px;touch-action:pan-y}
+.tr{display:flex;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sl{min-width:100%;padding:4px}
+.card{border-radius:26px;padding:20px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 18px 38px rgba(37,64,143,.18);position:relative;overflow:hidden;min-height:300px}
+.card:after{content:"";position:absolute;right:-70px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.13)}
+.h{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.dn{font-size:23px;font-weight:800}.dd{font-size:12px;opacity:.85;margin-top:3px}
+.bd{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;background:rgba(255,255,255,.25);padding:7px 10px;border-radius:99px}
+.list{margin-top:14px;position:relative;z-index:1;display:flex;flex-direction:column;gap:7px}
+.l{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);border-radius:15px;padding:10px 12px}
+.l.now{background:rgba(255,255,255,.3);transform:scale(1.025);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.l.past{opacity:.55}
+.l.free{background:transparent;border:1px dashed rgba(255,255,255,.45)}
+.l.free .nm{font-weight:600;opacity:.85}
+.n{font-size:12px;font-weight:800;opacity:.8}
+.nm{font-size:14px;font-weight:700;line-height:1.2}.rm{font-size:10px;opacity:.85;margin-top:2px}
+.tm{font-size:11px;font-weight:800;text-align:right;white-space:nowrap}
+.now .tm:after{content:"● идёт";display:block;font-size:9px;margin-top:2px}
+.st{margin:12px 16px 0;padding:12px 16px;border-radius:18px;background:#fff;border:1px solid #e2e8f0;font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.st b{color:#4f7cff;white-space:nowrap}
+.ct{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 8px}
+.nav{width:42px;height:42px;border:1px solid #e2e8f0;background:#fff;border-radius:50%;font-size:18px;cursor:pointer;color:#1e293b}
+.nav:hover{color:#4f7cff}
+.dots{display:flex;gap:7px}.dot{width:8px;height:8px;border-radius:99px;background:#cbd5e1;border:0;transition:.25s}
+.dot.on{width:24px;background:linear-gradient(90deg,#4f7cff,#8b5cf6)}
+details{margin:4px 16px 18px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:12px 16px;font-size:12px}
+summary{font-weight:800;cursor:pointer;font-size:13px}
+.bells{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.bells span{display:flex;justify-content:space-between;color:#475569;gap:6px}.bells b{color:#1e293b}
+</style></head><body>
+<div class="w">
+ <div class="top"><div><div class="t">Расписание · 8 «Б»</div><div class="s">Листай дни свайпом</div></div><div class="cnt" id="cnt"></div></div>
+ <div class="vp" id="vp"><div class="tr" id="tr"></div></div>
+ <div class="st" id="st"></div>
+ <div class="ct"><button class="nav" id="pv">←</button><div class="dots" id="dots"></div><button class="nav" id="nx">→</button></div>
+ <details><summary>🔔 Расписание звонков</summary><div class="bells" id="bells"></div></details>
+</div>
+<script>
+const B=[['8:00','8:40'],['8:50','9:30'],['9:45','10:25'],['10:40','11:20'],['11:35','12:15'],['12:25','13:05'],['13:15','13:55'],['14:05','14:45']];
+const G='спортзал';
+const D=[
+{n:'Понедельник',c:['#4f7cff','#8b5cf6'],L:[['Литература','2'],['Английский язык','24'],['Биология','8'],['Русский язык','10'],['Алгебра','1'],['Физика','7'],['Химия','19'],['Курс информатика','25']]},
+{n:'Вторник',c:['#10b981','#06b6d4'],L:[['Русский язык','10'],['География','6'],['Вероятность и статистика',''],['Геометрия',''],['Физическая культура',G],null,['Разговоры о важном','']]},
+{n:'Среда',c:['#f59e0b','#ec4899'],L:[null,['Биология','8'],['Физика','7'],['Алгебра','1'],['Информатика',''],['История',''],['Химия','19'],['Музыка','']]},
+{n:'Четверг',c:['#8b5cf6','#4f7cff'],L:[null,['Геометрия',''],['ОБЗР',''],['История','11'],['Английский язык','24'],['Литература','2'],null,['РМГ','']]},
+{n:'Пятница',c:['#ec4899','#f59e0b'],L:[['Физическая культура',G],['Русский язык','10'],['Английский язык','24'],['География','6'],['Алгебра','1'],['История','11'],['Проектная деят-ть','3']]}
+];
+const m=t=>{const[a,b]=t.split(':');return +a*60+ +b};
+const now=new Date(),wd=now.getDay(),ti=(wd>=1&&wd<=5)?wd-1:-1,cm=now.getHours()*60+now.getMinutes();
+let idx=ti>=0?ti:0,sx=0,cx=0,dr=false;
+const tr=document.getElementById('tr'),vp=document.getElementById('vp');
+const cur=i=>i!==ti?-1:D[i].L.findIndex((_,k)=>cm>=m(B[k][0])&&cm<m(B[k][1]));
+function status(){
+ const el=document.getElementById('st');
+ if(ti<0){el.innerHTML='<span>Сегодня выходной</span><b>🎉</b>';return}
+ const L=D[ti].L;
+ const c=cur(ti);
+ if(c>=0){
+  if(!L[c]){el.innerHTML=`<span>Окно — урока нет</span><b>до ${B[c][1]}</b>`;return}
+  el.innerHTML=`<span>${L[c][0]}</span><b>до звонка ${m(B[c][1])-cm} мин</b>`;return}
+ const nx=L.findIndex((x,k)=>x&&cm<m(B[k][0]));
+ if(nx>=0){const w=m(B[nx][0])-cm;el.innerHTML=`<span>${nx===L.findIndex(Boolean)?'Первый урок':'Перемена, далее'}: ${L[nx][0]}</span><b>через ${w} мин</b>`}
+ else el.innerHTML='<span>Уроки на сегодня закончились</span><b>✓</b>';
+}
+function render(){
+ tr.innerHTML=D.map((d,i)=>{
+  const c=cur(i),cntL=d.L.filter(Boolean).length;
+  const rows=d.L.map((l,k)=>{
+   const past=i===ti&&cm>=m(B[k][1])?'past':'';
+   if(!l)return `<div class="l free ${k===c?'now':''} ${past}"><div class="n">${k+1}</div><div class="nm">Нет урока</div><div class="tm">${B[k][0]}–${B[k][1]}</div></div>`;
+   return `<div class="l ${k===c?'now':''} ${past}"><div class="n">${k+1}</div><div><div class="nm">${l[0]}</div>${l[1]?`<div class="rm">${l[1]===G?G:'каб. '+l[1]}</div>`:''}</div><div class="tm">${B[k][0]}–${B[k][1]}</div></div>`}).join('');
+  return `<div class="sl"><div class="card" style="--a:${d.c[0]};--b:${d.c[1]}"><div class="h"><div><div class="dn">${d.n}</div><div class="dd">${cntL} уроков</div></div>${i===ti?'<div class="bd">Сегодня</div>':''}</div><div class="list">${rows}</div></div></div>`}).join('');
+ document.getElementById('dots').innerHTML=D.map((_,i)=>`<button class="dot ${i===idx?'on':''}" data-i="${i}"></button>`).join('');
+ document.getElementById('cnt').textContent=`${idx+1} / ${D.length}`;
+ tr.style.transform=`translateX(${-idx*100}%)`;
+}
+function go(i){idx=Math.max(0,Math.min(D.length-1,i));render()}
+pv.onclick=()=>go(idx-1);nx.onclick=()=>go(idx+1);
+dots.onclick=e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)};
+vp.onpointerdown=e=>{dr=true;sx=cx=e.clientX;tr.style.transition='none'};
+vp.onpointermove=e=>{if(!dr)return;cx=e.clientX;tr.style.transform=`translateX(calc(${-idx*100}% + ${cx-sx}px))`};
+const end=()=>{if(!dr)return;dr=false;tr.style.transition='';const d=cx-sx;d<-50?go(idx+1):d>50?go(idx-1):render()};
+vp.onpointerup=end;vp.onpointercancel=end;vp.onpointerleave=end;
+document.getElementById('bells').innerHTML=B.map((b,i)=>`<span>${i+1} урок <b>${b[0]}–${b[1]}</b></span>`).join('');
+render();status();setInterval(()=>{status();render()},30000);
+</script></body></html>
